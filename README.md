@@ -2,7 +2,7 @@
 
 🌐 [English](https://github.com/InternLM/InternBootcamp/blob/bootcampV1/README.md)
 
-🎉 **InternBootcamp v1** 的技术报告已被 [**WAICA 2026**](https://waica2026.worldaic.com.cn/program/program-glance/) 接收！
+🎉 **InternBootcamp** 的技术报告已被 [**WAICA 2026**](https://waica2026.worldaic.com.cn/program/program-glance/) 接收！
 
 🎉 **[2026-09-11] InternAgentHarness technical report**: [InternAgentHarness: A Scalable Synthetic Environment for Enhancing LLM Agentic Abilities](https://www.preprints.org/manuscript/202609.0958)
 
