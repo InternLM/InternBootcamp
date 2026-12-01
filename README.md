@@ -1,12 +1,12 @@
 # InternAgentHarness
 
-🎉 **InternAgentHarness technical report**: [InternAgentHarness: A Scalable Synthetic Environment for Enhancing LLM Agentic Abilities](https://www.preprints.org/manuscript/202609.0958)
-
 🎉 **InternBootcamp v1** 的技术报告已被 [**WAICA 2026**](https://waica2026.worldaic.com.cn/program/program-glance/) 接收！
 
-📄 技术报告：[InternBootcamp Technical Report: Boosting LLM Reasoning with Verifiable Task Scaling](https://arxiv.org/abs/2508.08636v2)
+🎉 **[2026-09-11] InternAgentHarness technical report**: [InternAgentHarness: A Scalable Synthetic Environment for Enhancing LLM Agentic Abilities](https://www.preprints.org/manuscript/202609.0958)
 
-📦 技术报告对应代码版本：[InternBootcamp v1](https://github.com/InternLM/InternBootcamp/tree/v1)
+📄 **[2026-05-20]** 技术报告（v2）：[InternBootcamp Technical Report: Boosting LLM Reasoning with Verifiable Task Scaling](https://arxiv.org/abs/2508.08636v2)
+
+📦 技术报告对应代码版本：[InternBootcamp v1](https://github.com/InternLM/InternBootcamp/tree/bootcampV1)
 
 ## 总体概要
 
