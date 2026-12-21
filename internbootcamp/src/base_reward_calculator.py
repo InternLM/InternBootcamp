@@ -3,6 +3,10 @@ from abc import abstractmethod
 import json
 from json import JSONDecodeError
 
+class VerificationError(RuntimeError):
+    """The verifier itself failed (not a wrong answer): the sample could not be scored."""
+
+
 class BaseRewardCalculator:
 
     @abstractmethod
@@ -23,7 +27,7 @@ class BaseRewardCalculator:
         pass
     
     @classmethod
-    def verify_score(cls, model_output, identity: dict, format_score=0, short_penalty=False, short_threshold=256, think_threshold=0, ans_threshold=256, format_penalty=False, **kwargs) -> float:
+    def verify_score(cls, model_output, identity: dict, format_score=0, short_penalty=False, short_threshold=256, think_threshold=0, ans_threshold=256, format_penalty=False, raise_on_verifier_error=False, **kwargs) -> float:
         """
         Verify the model output against the ground truth and compute a correctness score.
         
@@ -43,6 +47,11 @@ class BaseRewardCalculator:
             short_threshold (int): Minimum total length of the model output to avoid penalty.
             think_threshold (int): Minimum length required for the <think> reasoning section.
             ans_threshold (int): Minimum length required for the final answer (after </think>).
+            raise_on_verifier_error (bool): If True, an exception inside `_verify_correction` (e.g. a verifier
+                                   that calls an external service which is down) raises `VerificationError`
+                                   instead of returning 0.0, so the caller can retry or drop the sample
+                                   rather than score a correct answer as wrong. Default False keeps the
+                                   previous behaviour (return 0.0).
             format_penalty (bool): If True, enforces strict formatting rules:
                                    - Must start with <think> and contain exactly one <think> and one </think>.
                                    - Invalid format results in score 0.
@@ -86,7 +95,12 @@ class BaseRewardCalculator:
                 return score
             else:
                 score = format_score # 必须在这里就给format_score 赋值！否则后面verify_correction如果报错，format_score就没有赋值
-            judge =  cls._verify_correction(extract_solution, identity, **kwargs)
+            try:
+                judge = cls._verify_correction(extract_solution, identity, **kwargs)
+            except Exception as verifier_error:
+                if raise_on_verifier_error:
+                    raise VerificationError(f"{cls.__name__}._verify_correction failed: {verifier_error}") from verifier_error
+                raise
             if type(judge) == bool and judge:
                 score = 1.
             else:
@@ -98,6 +112,8 @@ class BaseRewardCalculator:
                     score = 0.0
                 # assert type(judge) == float or type(judge) == int
                 # score = float(judge)   
+        except VerificationError:
+            raise
         except Exception as e:
             print(f"[DEBUG BaseRewardCalculator] Error in verify_score: {str(e)}")
             import traceback
@@ -111,7 +127,12 @@ class BaseRewardCalculator:
         score = max(0, score)  # Ensure score is non-negative
         if (short_penalty and len(model_output) < short_threshold) or (short_penalty and len(ans_output) < ans_threshold) or (short_penalty and think_length < think_threshold):
             # if the output is too short, consider it incorrect
-            return min(score * len(model_output) / short_threshold, score * len(ans_output) / ans_threshold, score * think_length / think_threshold)
+            # a threshold of 0 (the default think_threshold) disables that term; dividing by it would raise
+            return min(score * length / threshold
+                       for length, threshold in ((len(model_output), short_threshold),
+                                                 (len(ans_output), ans_threshold),
+                                                 (think_length, think_threshold))
+                       if threshold > 0)
         
         # This for training Debug
         # if random.randint(1,1024) == 1:
